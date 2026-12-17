@@ -16,7 +16,13 @@ import 'package:scoreboards/features/favorites/favorites_controller.dart';
 class MatchCard extends StatelessWidget {
   final MatchBase match;
 
-  const MatchCard({super.key, required this.match});
+  /// Whether the card shows the match's day. Lists that already show the
+  /// day (the Scores page has a date strip) leave it out; lists spanning
+  /// many days (a competition's matches) need it, or a match months away
+  /// looks like it's today.
+  final bool showDate;
+
+  const MatchCard({super.key, required this.match, this.showDate = false});
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +51,14 @@ class MatchCard extends StatelessWidget {
                 : isPlanned
                     ? matchTime
                     : match.status.value.toUpperCase();
+    // With the day shown, an upcoming match's time is only in the middle of
+    // the card, not twice.
+    final String day = matchDay(match.date).toUpperCase();
+    final String statusLine = !showDate
+        ? statusLabel
+        : isPlanned
+            ? day
+            : '$day  ·  $statusLabel';
     final Color statusColor =
         isLive ? AppColors.coral : AppColors.textSecondary;
 
@@ -82,7 +96,7 @@ class MatchCard extends StatelessWidget {
                         ],
                         Flexible(
                           child: Text(
-                            statusLabel,
+                            statusLine,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.hankenGrotesk(
@@ -100,7 +114,9 @@ class MatchCard extends StatelessWidget {
                       Text(
                         match.round.isNotEmpty
                             ? roundLabel(context.l10n, match.round).toUpperCase()
-                            : DateFormat.MMMd().format(match.date),
+                            : showDate
+                                ? ''
+                                : DateFormat.MMMd().format(match.date),
                         style: GoogleFonts.hankenGrotesk(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,

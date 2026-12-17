@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:scoreboards/l10n/app_localizations.dart';
 
 /// Human label for a match's backend `round`: a bare number is a league
@@ -39,3 +40,11 @@ String teamTypeLabel(AppLocalizations l10n, String teamType) =>
 /// lowercase identifiers).
 String capitalize(String value) =>
     value.isEmpty ? value : '${value[0].toUpperCase()}${value.substring(1)}';
+
+/// A match's day in the app's language: "sam. 21 mars" ("Sat, Mar 21"),
+/// with the year when it isn't this year's.
+String matchDay(DateTime date, {DateTime? now}) =>
+    (date.year == (now ?? DateTime.now()).year
+            ? DateFormat.MMMEd()
+            : DateFormat.yMMMEd())
+        .format(date);

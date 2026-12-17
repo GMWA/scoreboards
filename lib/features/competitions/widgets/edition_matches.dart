@@ -43,7 +43,9 @@ class EditionMatches extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         itemCount: matches.length + (showFooter ? 1 : 0),
         itemBuilder: (context, index) {
-          if (index < matches.length) return MatchCard(match: matches[index]);
+          if (index < matches.length) {
+            return MatchCard(match: matches[index], showDate: true);
+          }
 
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
