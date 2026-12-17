@@ -78,4 +78,33 @@ void main() {
     expect(find.text('National teams (2)'), findsOneWidget);
     expect(find.text('No teams found.'), findsOneWidget);
   });
+
+  testWidgets('only the first league starts open; a header folds its league',
+      (tester) async {
+    await pumpScreen(tester, const TeamsScreen(),
+        api: (_) async => jsonBody(200, {'next': null, 'results': _teams}));
+
+    expect(find.text('Coton Sport'), findsOneWidget);
+    expect(find.text('MTN ELITE TWO  ·  1'), findsOneWidget);
+    expect(find.text('Victoria United'), findsNothing);
+
+    await tester.tap(find.text('MTN ELITE TWO  ·  1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Victoria United'), findsOneWidget);
+
+    await tester.tap(find.text('MTN ELITE ONE  ·  2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Coton Sport'), findsNothing);
+  });
+
+  testWidgets('while searching, every league is open', (tester) async {
+    await pumpScreen(tester, const TeamsScreen(),
+        api: (_) async => jsonBody(200, {'next': null, 'results': _teams}));
+
+    await tester.enterText(find.byType(TextField), 'i');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Victoria United'), findsOneWidget);
+    expect(find.text('Louves Minproff'), findsOneWidget);
+  });
 }
