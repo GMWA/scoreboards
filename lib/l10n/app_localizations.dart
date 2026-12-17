@@ -722,6 +722,24 @@ abstract class AppLocalizations {
   /// **'No teams found.'**
   String get noTeamsFound;
 
+  /// No description provided for @teamsTabClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clubs'**
+  String get teamsTabClubs;
+
+  /// No description provided for @teamsTabNational.
+  ///
+  /// In en, this message translates to:
+  /// **'National teams'**
+  String get teamsTabNational;
+
+  /// No description provided for @teamsOtherLeague.
+  ///
+  /// In en, this message translates to:
+  /// **'OTHER'**
+  String get teamsOtherLeague;
+
   /// No description provided for @teamNotFound.
   ///
   /// In en, this message translates to:
