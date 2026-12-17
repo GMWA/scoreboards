@@ -351,6 +351,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noTeamsFound => 'Aucune équipe trouvée.';
 
   @override
+  String get teamsTabClubs => 'Clubs';
+
+  @override
+  String get teamsTabNational => 'Sélections';
+
+  @override
+  String get teamsOtherLeague => 'AUTRES';
+
+  @override
   String get teamNotFound => 'Équipe introuvable.';
 
   @override
