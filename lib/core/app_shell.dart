@@ -88,7 +88,7 @@ class AppShell extends StatelessWidget {
                   heightFactor: 1,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
                       color: active ? AppColors.coral : Colors.transparent,
                       borderRadius: BorderRadius.circular(13),
@@ -102,12 +102,20 @@ class AppShell extends StatelessWidget {
                           color: active ? Colors.white : AppColors.textSecondary,
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          item.label(context.l10n),
-                          style: GoogleFonts.hankenGrotesk(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: active ? Colors.white : AppColors.textSecondary,
+                        // One line always: on narrow phones or with a large
+                        // system font, a long label ("Réglages") shrinks a
+                        // little instead of wrapping onto a second line.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            item.label(context.l10n),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: GoogleFonts.hankenGrotesk(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: active ? Colors.white : AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
