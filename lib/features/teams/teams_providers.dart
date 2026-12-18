@@ -18,6 +18,21 @@ List<Team> teamsMatching(List<Team> teams, String query) {
   return teams.where((t) => t.name.toLowerCase().contains(needle)).toList();
 }
 
+/// [teams] A to Z, ignoring case and accents ("Éclair" sits with the Es).
+List<Team> sortedByName(List<Team> teams) {
+  String key(Team t) => _foldAccents(t.name.toLowerCase());
+  return teams..sort((a, b) => key(a).compareTo(key(b)));
+}
+
+// Accented letters and the plain letters they sort with, position by position.
+const _accented = 'àâäáçéèêëîïíôöóùûüúÿñ';
+const _plain = 'aaaaceeeeiiiooouuuuyn';
+
+String _foldAccents(String s) => s.split('').map((c) {
+      final i = _accented.indexOf(c);
+      return i == -1 ? c : _plain[i];
+    }).join();
+
 /// The leagues shown first, in this order; the others follow A to Z, and
 /// teams without a league come last.
 const leaguesFirst = ['MTN Elite One', 'MTN Elite Two'];
@@ -47,9 +62,7 @@ List<({String? league, List<Team> teams})> teamsByLeague(List<Team> teams,
     for (final league in leagues)
       (
         league: league,
-        teams: groups[league]!
-          ..sort(
-              (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+        teams: sortedByName(groups[league]!),
       ),
   ];
 }
