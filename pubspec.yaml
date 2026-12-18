@@ -50,6 +50,7 @@ dependencies:
   firebase_messaging: ^17.0.1
   flutter_riverpod: ^3.4.3
   dio: ^5.11.1
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
