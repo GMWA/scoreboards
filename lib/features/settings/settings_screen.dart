@@ -7,6 +7,7 @@ import 'package:scoreboards/core/providers.dart';
 import 'package:scoreboards/core/router.dart';
 import 'package:scoreboards/core/settings/locale_controller.dart';
 import 'package:scoreboards/features/favorites/favorite_item.dart';
+import 'package:scoreboards/features/settings/app_version.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:scoreboards/core/theme.dart';
 import 'package:scoreboards/core/config.dart';
@@ -232,7 +233,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: Icons.info_outline,
                       iconColor: AppColors.textPrimary,
                       title: context.l10n.about,
-                      subtitle: context.l10n.appVersion('1.0.0'),
+                      // Empty for the moment it takes to read the version.
+                      subtitle: context.l10n
+                          .appVersion(ref.watch(appVersionProvider).value ?? ''),
                       onTap: _openAbout,
                       showDivider: false,
                     ),
