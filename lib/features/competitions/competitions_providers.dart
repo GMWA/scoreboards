@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scoreboards/features/competitions/competitions_repository.dart';
 import 'package:scoreboards/features/competitions/standing.dart';
 import 'package:scoreboards/features/players/players_repository.dart';
+import 'package:scoreboards/features/teams/teams_providers.dart';
 import 'package:scoreboards/features/teams/teams_repository.dart';
 import 'package:scoreboards/shared/models/editions.dart';
 import 'package:scoreboards/shared/models/player.dart';
@@ -29,8 +30,11 @@ final standingsProvider = FutureProvider.autoDispose
   return (await repo.standings(editionId), await rules);
 });
 
+/// The teams taking part in an edition, A to Z (the API sends them in no
+/// particular order).
 final editionTeamsProvider = FutureProvider.autoDispose.family<List<Team>, int>(
-  (ref, editionId) => ref.watch(teamsRepositoryProvider).byEdition(editionId),
+  (ref, editionId) async => sortedByName(
+      await ref.watch(teamsRepositoryProvider).byEdition(editionId)),
 );
 
 final editionPlayerStatsProvider =
