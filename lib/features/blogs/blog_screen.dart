@@ -14,6 +14,9 @@ import 'package:scoreboards/core/router.dart';
 import 'package:scoreboards/features/blogs/blogs_providers.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:scoreboards/core/log.dart';
+
+const _log = Log('blogs');
 
 class BlogScreen extends ConsumerStatefulWidget {
   final String slug;
@@ -45,7 +48,9 @@ class BlogScreenState extends ConsumerState<BlogScreen> {
     bool opened = false;
     try {
       opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
+    } catch (e) {
+      _log.warn('Could not open a link',
+          fields: {'scheme': uri.scheme, 'host': uri.host}, error: e);
       opened = false;
     }
     if (!opened && mounted) {

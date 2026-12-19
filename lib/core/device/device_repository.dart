@@ -6,6 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:scoreboards/core/api/api_exception.dart';
 import 'package:scoreboards/core/api/paging.dart';
 import 'package:scoreboards/core/providers.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('device');
 
 /// The platform name the backend stores for this device, or null on a
 /// platform it doesn't track.
@@ -75,8 +79,9 @@ class DeviceRepository {
       final deviceId = await id();
       await apiCall(() => _dio.patch<void>('/devices/$deviceId/', data: fields));
       return true;
-    } catch (e) {
-      debugPrint('Could not update the device: $e');
+    } catch (e, st) {
+      logFailure(_log, 'Could not update the device', e, st,
+          fields: {'fields': fields.keys.join(',')});
       return false;
     }
   }
@@ -96,8 +101,9 @@ class DeviceRepository {
       await apiCall(() => _dio
           .patch<void>('/devices/$deviceId/', data: {'platform': platform}));
       await _prefs.setBool(_platformReportedKey, true);
-    } catch (e) {
-      debugPrint('Could not report the device platform: $e');
+    } catch (e, st) {
+      logFailure(_log, 'Could not report the device platform', e, st,
+          fields: {'platform': platform});
     }
   }
 
@@ -124,8 +130,9 @@ class DeviceRepository {
       if (response.data?['language'] == languageCode) {
         await _prefs.setString(_languageReportedKey, languageCode);
       }
-    } catch (e) {
-      debugPrint('Could not report the device language: $e');
+    } catch (e, st) {
+      logFailure(_log, 'Could not report the device language', e, st,
+          fields: {'language': languageCode});
     } finally {
       if (_reportingLanguage == languageCode) _reportingLanguage = null;
     }

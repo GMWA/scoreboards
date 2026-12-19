@@ -7,6 +7,10 @@ import 'package:scoreboards/features/motm/motm_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scoreboards/core/api/api_exception.dart';
 import 'package:scoreboards/features/motm/motm_controller.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('motm');
 
 /// Fan "Man of the Match" voting panel for a single match: candidate list
 /// (sourced from match appearances), live tally, and the fan-voted result
@@ -28,7 +32,11 @@ class _MotmVotingTabState extends ConsumerState<MotmVotingTab> {
     setState(() => pendingPlayerId = candidate.player.id);
     try {
       await ref.read(motmProvider(widget.matchId).notifier).toggleVote(candidate);
-    } catch (e) {
+    } catch (e, st) {
+      logFailure(_log, 'Vote failed', e, st, fields: {
+        'match_id': widget.matchId,
+        'player_id': candidate.player.id,
+      });
       if (!mounted) return;
       final refusal = e is ApiException ? e.message : null;
       ScaffoldMessenger.of(context).showSnackBar(

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'package:scoreboards/core/log.dart';
+
 /// Injected at build time (`--dart-define=SENTRY_DSN=...`, see
 /// scripts/build_*.sh) and never committed, since the project is open
 /// source. Empty in debug runs and contributors' builds, which then run
@@ -30,7 +32,35 @@ Future<void> runWithCrashReporting(Future<void> Function() appRunner) async {
       options.sendDefaultPii = false;
       // Errors only; no performance tracing.
       options.tracesSampleRate = 0;
+      // What the SDK captures by itself (exception texts, breadcrumbs) is
+      // masked like the app's own logs: tokens, emails.
+      options.beforeSend = (event, hint) => redactEvent(event);
+      options.beforeBreadcrumb = (crumb, hint) => redactBreadcrumb(crumb);
     },
     appRunner: appRunner,
   );
+}
+
+@visibleForTesting
+SentryEvent redactEvent(SentryEvent event) {
+  for (final exception in event.exceptions ?? const <SentryException>[]) {
+    final value = exception.value;
+    if (value != null) exception.value = redactText(value);
+  }
+  final message = event.message;
+  if (message != null) {
+    event.message = SentryMessage(redactText(message.formatted),
+        template: message.template, params: message.params);
+  }
+  return event;
+}
+
+@visibleForTesting
+Breadcrumb? redactBreadcrumb(Breadcrumb? crumb) {
+  if (crumb == null) return null;
+  final message = crumb.message;
+  if (message != null) crumb.message = redactText(message);
+  final data = crumb.data;
+  if (data != null) crumb.data = redactFields(data);
+  return crumb;
 }
