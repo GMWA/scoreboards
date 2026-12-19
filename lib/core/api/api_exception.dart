@@ -1,15 +1,21 @@
 import 'package:dio/dio.dart';
 
+import 'package:scoreboards/core/api/request_logging.dart';
+
 enum ApiErrorKind { network, notFound, rejected, server, unknown }
 
 /// Every API failure a repository throws. Screens decide what to show from
 /// [kind] (or [statusCode]) rather than from the backend's text.
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.statusCode, this.message});
+  const ApiException(this.kind,
+      {this.statusCode, this.message, this.requestId});
 
   factory ApiException.fromDio(DioException e) {
     final response = e.response;
-    if (response == null) return const ApiException(ApiErrorKind.network);
+    final requestId = requestIdOf(e.requestOptions);
+    if (response == null) {
+      return ApiException(ApiErrorKind.network, requestId: requestId);
+    }
 
     final status = response.statusCode ?? 0;
     final body = response.data;
@@ -20,7 +26,8 @@ class ApiException implements Exception {
       >= 500 => ApiErrorKind.server,
       _ => ApiErrorKind.unknown,
     };
-    return ApiException(kind, statusCode: status, message: message);
+    return ApiException(kind,
+        statusCode: status, message: message, requestId: requestId);
   }
 
   final ApiErrorKind kind;
@@ -28,6 +35,9 @@ class ApiException implements Exception {
 
   /// The backend's `detail`, when it sends one.
   final String? message;
+
+  /// The call's X-Request-ID, to find the backend's lines for it.
+  final String? requestId;
 
   @override
   String toString() =>

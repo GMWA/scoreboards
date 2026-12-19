@@ -73,6 +73,31 @@ example `context.push(Routes.match(slug))`), never with hand-written paths.
 4. Test the repository with the fake backend in `test/helpers/fake_http.dart`,
    and the screen with `pumpScreen` from `test/helpers/harness.dart`.
 
+### Logging
+
+Log through `Log` from `lib/core/log.dart`, never `print` or `debugPrint` (a
+test fails on them):
+
+```dart
+const _log = Log('favorites');
+_log.warn('Favorites sync failed', fields: {'teams': 3});
+```
+
+* **Debug builds** print one readable line per log in the console, from
+  `LOG_LEVEL` in `.env` (DEBUG by default).
+* **Release builds** print nothing. Lines from INFO up become Sentry
+  breadcrumbs, the trail attached to the next report; an ERROR is reported
+  to Sentry with its stack trace. Tokens, emails and personal fields are
+  masked first, with the backend's rules.
+* Every API call carries an `X-Request-ID`, which the backend logs too. A
+  failed call is logged without its query string: a 5xx is an ERROR, no
+  answer (offline) a WARN, a 4xx an INFO. A Sentry report has the ID as its
+  `request_id` tag: `docker logs backend | grep <id>` finds the backend's
+  side of it.
+* In a `catch`, call `logFailure(_log, 'What failed', e, st)`: an API error
+  becomes a WARN (the call is logged already), anything else an ERROR.
+  Providers that fail are logged the same way (`LogProviderFailures`).
+
 ### Texts and languages
 
 The app speaks French and English. It follows the phone's language (French

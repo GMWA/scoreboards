@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:scoreboards/features/players/players_repository.dart';
 import 'package:scoreboards/shared/models/player.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('players');
 
 /// What the Player Profile screen shows.
 class PlayerProfile {
@@ -37,8 +41,10 @@ final playerProfileProvider =
           .cast<PlayerStats?>()
           .firstWhere((s) => s?.player.id == player.id, orElse: () => null);
     }
-  } catch (_) {
+  } catch (e, st) {
     // Best effort, see above.
+    logFailure(_log, 'Could not load the player\'s club and stats', e, st,
+        fields: {'player_id': player.id});
   }
 
   return PlayerProfile(

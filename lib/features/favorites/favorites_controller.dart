@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scoreboards/core/providers.dart';
 import 'package:scoreboards/features/favorites/favorite_item.dart';
 import 'package:scoreboards/features/favorites/favorites_repository.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('favorites');
 
 /// The teams and competitions this device follows.
 @immutable
@@ -133,10 +137,13 @@ class FavoritesController extends Notifier<Favorites> {
             teams: state.teams.keys.toList(),
             editions: state.competitions.keys.toList(),
           );
-    } catch (e) {
+    } catch (e, st) {
       // Offline or the backend is down: the flag stays false, so the next
       // launch tries again.
-      debugPrint('Favorites sync failed: $e');
+      logFailure(_log, 'Favorites sync failed', e, st, fields: {
+        'teams': state.teams.length,
+        'competitions': state.competitions.length,
+      });
       return;
     }
     // A change made during the request has its own sync queued; only mark

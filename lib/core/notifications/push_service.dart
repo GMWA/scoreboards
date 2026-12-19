@@ -9,6 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:scoreboards/core/device/device_repository.dart';
 import 'package:scoreboards/core/providers.dart';
 import 'package:scoreboards/core/notifications/local_notifications.dart';
+import 'package:scoreboards/core/log.dart';
+
+const _log = Log('push');
 
 /// What PushService needs from Firebase Cloud Messaging; tests replace it.
 abstract class PushMessaging {
@@ -130,7 +133,8 @@ class PushService {
 
       await attach(FirebasePushMessaging());
     } catch (e) {
-      debugPrint('Push notifications unavailable: $e');
+      // Common on phones without Google Play services: not reported.
+      _log.warn('Push notifications unavailable', error: e);
     }
   }
 
@@ -205,7 +209,8 @@ class PushService {
       try {
         token = await messaging.getToken();
       } catch (e) {
-        debugPrint('Could not get the push token: $e');
+        // Usually no network or no Play services: not reported.
+        _log.warn('Could not get the push token', error: e);
         return;
       }
     }

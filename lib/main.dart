@@ -12,6 +12,7 @@ import 'package:scoreboards/app.dart';
 import 'package:scoreboards/core/config.dart';
 import 'package:scoreboards/core/crash_reporting.dart';
 import 'package:scoreboards/core/device/device_repository.dart';
+import 'package:scoreboards/core/log_failure.dart';
 import 'package:scoreboards/core/notifications/local_notifications.dart';
 import 'package:scoreboards/core/notifications/push_service.dart';
 import 'package:scoreboards/core/providers.dart';
@@ -41,6 +42,8 @@ Future<void> main() async {
       ],
       // Failures show a Retry button instead of being retried silently.
       retry: (_, __) => null,
+      // ...and are logged, so a bug behind that button reaches Sentry.
+      observers: [LogProviderFailures()],
     );
     final router = container.read(routerProvider);
     final push = container.read(pushServiceProvider);

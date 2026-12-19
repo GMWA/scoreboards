@@ -5,6 +5,10 @@ import 'package:scoreboards/core/api/api_exception.dart';
 import 'package:scoreboards/core/api/paging.dart';
 import 'package:scoreboards/core/providers.dart';
 import 'package:scoreboards/features/blogs/article.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('articles');
 
 class ArticlesRepository {
   ArticlesRepository(this._dio);
@@ -26,7 +30,10 @@ class ArticlesRepository {
   Future<void> recordView(int articleId) async {
     try {
       await _dio.post<void>('/articles/$articleId/view/');
-    } catch (_) {}
+    } catch (e, st) {
+      logFailure(_log, 'Could not count an article view', e, st,
+          fields: {'article_id': articleId});
+    }
   }
 }
 

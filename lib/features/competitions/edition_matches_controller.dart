@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:scoreboards/features/match/match_repository.dart';
 import 'package:scoreboards/shared/models/match.dart';
+import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/log_failure.dart';
+
+const _log = Log('competitions');
 
 /// An edition's matches as loaded so far, a page at a time.
 @immutable
@@ -63,7 +67,9 @@ class EditionMatchesController extends Notifier<EditionMatchesState> {
         matches: [...state.matches, ...result.items],
         nextPage: result.nextPage,
       );
-    } catch (_) {
+    } catch (e, st) {
+      logFailure(_log, 'Could not load more matches', e, st,
+          fields: {'edition_id': editionId, 'page': page});
       if (!ref.mounted) return;
       state = EditionMatchesState(
         matches: state.matches,
