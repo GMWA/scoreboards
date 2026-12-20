@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:scoreboards/core/log.dart';
+import 'package:scoreboards/core/sentry_budget.dart';
 
 /// Injected at build time (`--dart-define=SENTRY_DSN=...`, see
 /// scripts/build_*.sh) and never committed, since the project is open
@@ -34,11 +35,25 @@ Future<void> runWithCrashReporting(Future<void> Function() appRunner) async {
       options.tracesSampleRate = 0;
       // What the SDK captures by itself (exception texts, breadcrumbs) is
       // masked like the app's own logs: tokens, emails.
-      options.beforeSend = (event, hint) => redactEvent(event);
+      options.beforeSend = (event, hint) =>
+          withinBudget(event, sentryBudget) ? redactEvent(event) : null;
       options.beforeBreadcrumb = (crumb, hint) => redactBreadcrumb(crumb);
     },
     appRunner: appRunner,
   );
+}
+
+/// Whether [event] may be sent. The app's logged errors were counted when
+/// logged (they carry the `logger` tag); the rest, crashes nobody caught,
+/// count here, by exception type and text.
+@visibleForTesting
+bool withinBudget(SentryEvent event, SentryBudget budget) {
+  if (event.tags?.containsKey('logger') ?? false) return true;
+  final exception = event.exceptions?.firstOrNull;
+  final key = exception != null
+      ? 'crash|${exception.type}|${exception.value}'
+      : 'crash|${event.message?.formatted}';
+  return budget.allow(key);
 }
 
 @visibleForTesting
