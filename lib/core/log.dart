@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'package:scoreboards/core/sentry_budget.dart';
+
 /// The app's logger: the only place that writes to the console (a test
 /// fails on `print` or `debugPrint` anywhere else in lib/).
 ///
@@ -165,12 +167,26 @@ void _toSentry(LogRecord record) {
     return;
   }
 
+  final fingerprint = record.fingerprint;
+  final key = fingerprint?.join('|') ??
+      '${record.logger}|${record.error?.runtimeType}|${record.message}';
+  if (!sentryBudget.allow(key, isApiError: fingerprint?.first == 'api-error')) {
+    // Over the run's budget (sentry_budget.dart): kept as context for the
+    // next report instead.
+    Sentry.addBreadcrumb(Breadcrumb(
+      message: record.message,
+      category: record.logger,
+      level: SentryLevel.error,
+      data: {...data, 'not_reported': 'budget'},
+    ));
+    return;
+  }
+
   void scope(Scope scope) {
     scope.setTag('logger', record.logger);
     final requestId = record.fields['request_id'];
     if (requestId != null) scope.setTag('request_id', '$requestId');
     scope.setContexts('log', {'message': record.message, ...data});
-    final fingerprint = record.fingerprint;
     if (fingerprint != null) scope.fingerprint = fingerprint;
   }
 
